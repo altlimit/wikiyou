@@ -1,0 +1,143 @@
+---
+updated: "2026-12-03"
+template: tool.html
+title: Speed Converter
+description: "Convert speeds between miles per hour, kilometers per hour, meters per second, feet per second and knots. Results update as you type."
+category: tools
+category_label: Tools
+og_type: article
+---
+{{define "addHead"}}
+<script>
+    function speedConverter() {
+        const form = document.getElementById("speed-form");
+        const amount = document.getElementById("speed-amount");
+        const from = document.getElementById("speed-from");
+        const to = document.getElementById("speed-to");
+        const result = document.getElementById("speed-result");
+        const status = document.getElementById("speed-status");
+        // Each factor is the exact speed in meters per second multiplied by 900,000.
+        const factors = {
+            "mph": 402336n, "km/h": 250000n, "m/s": 900000n, "ft/s": 274320n, "kn": 463000n
+        };
+        const resultScale = 100000000n;
+
+        function update() {
+            const raw = amount.value.trim();
+            amount.removeAttribute("aria-invalid");
+            result.textContent = "—";
+            status.textContent = "";
+            if (raw === "") {
+                status.textContent = "Enter a speed to convert.";
+                return;
+            }
+            if (!/^(?:\d{1,12}(?:\.\d{0,6})?|\.\d{1,6})$/.test(raw)) {
+                amount.setAttribute("aria-invalid", "true");
+                status.textContent = "Enter a nonnegative decimal with up to 12 whole digits and 6 decimal places.";
+                return;
+            }
+
+            const [whole, fraction = ""] = raw.split(".");
+            const numerator = BigInt(whole + fraction) * factors[from.value] * resultScale;
+            const denominator = 10n ** BigInt(fraction.length) * factors[to.value];
+            const remainder = numerator % denominator;
+            const rounded = (numerator + denominator / 2n) / denominator;
+            const wholeResult = (rounded / resultScale).toString();
+            const decimals = (rounded % resultScale).toString().padStart(8, "0").replace(/0+$/, "");
+            const value = decimals ? wholeResult + "." + decimals : wholeResult;
+            result.textContent = (remainder === 0n ? "" : "≈ ") + value + " " + to.value;
+        }
+
+        // The minifier removes the default type attribute used by existing input styles.
+        amount.setAttribute("type", "text");
+        form.addEventListener("submit", function (event) { event.preventDefault(); });
+        amount.addEventListener("input", update);
+        from.addEventListener("change", update);
+        to.addEventListener("change", update);
+        update();
+    }
+    document.addEventListener("DOMContentLoaded", speedConverter);
+</script>
+{{end}}
+
+{{define "content"}}
+<form id="speed-form" class="grid-2" style="margin:0">
+    <div>
+        <h2>Speed</h2>
+        <div class="form-group">
+            <label for="speed-amount">Amount</label>
+            <input id="speed-amount" type="text" inputmode="decimal" value="60" autocomplete="off"
+                aria-describedby="speed-help speed-status">
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="speed-from">From unit</label>
+                <select id="speed-from">
+                    <option value="mph" selected>Miles per hour (mph)</option>
+                    <option value="km/h">Kilometers per hour (km/h)</option>
+                    <option value="m/s">Meters per second (m/s)</option>
+                    <option value="ft/s">Feet per second (ft/s)</option>
+                    <option value="kn">Knots (kn)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="speed-to">To unit</label>
+                <select id="speed-to">
+                    <option value="mph">Miles per hour (mph)</option>
+                    <option value="km/h" selected>Kilometers per hour (km/h)</option>
+                    <option value="m/s">Meters per second (m/s)</option>
+                    <option value="ft/s">Feet per second (ft/s)</option>
+                    <option value="kn">Knots (kn)</option>
+                </select>
+            </div>
+        </div>
+        <p id="speed-help" class="text-sm text-muted">Use a decimal point and omit thousands separators.</p>
+        <p class="text-sm text-muted">Everything is calculated in your browser — nothing you type is uploaded anywhere.</p>
+    </div>
+    <div class="form-result" style="min-width:0;overflow-wrap:anywhere" aria-live="polite" aria-atomic="true">
+        <h2>Result</h2>
+        <p id="speed-result" class="text-xl font-bold">—</p>
+        <p id="speed-status"></p>
+    </div>
+</form>
+<noscript><p class="alert alert-info">Enable JavaScript to convert speeds in this browser.</p></noscript>
+{{end}}
+
+{{define "tool-info"}}
+<h2>What is a speed converter?</h2>
+<p>
+    A speed converter expresses the same rate of travel in different units. Road speeds commonly use miles
+    per hour or kilometers per hour. Marine and aviation speeds often use knots, with one knot equal to one
+    nautical mile per hour.
+</p>
+
+<h2>How to use this converter</h2>
+<p>
+    Enter a speed, select its current unit, and select the destination unit. The result updates immediately.
+    The ≈ symbol marks results rounded to eight decimal places.
+</p>
+
+<h2>The formula</h2>
+<p>
+    Multiply the input by the source unit's factor in meters per second, then divide by the destination
+    unit's factor. One mile per hour is exactly 1,609.344 meters per 3,600 seconds, and one knot is
+    exactly 1,852 meters per 3,600 seconds. A foot is 0.3048 meters.
+</p>
+
+<h2>Worked example</h2>
+<p>
+    One mile is exactly 1.609344 kilometers. To convert 60 mph to km/h, multiply 60 by 1.609344.
+    The result is 96.56064 km/h.
+</p>
+
+<h3>Input limits</h3>
+<p>
+    Speed is a nonnegative quantity, and zero converts to zero in every unit. The converter accepts
+    up to 12 digits before the decimal point and 6 after it. Use ordinary decimal notation.
+</p>
+
+<h3>References</h3>
+<ul>
+    <li><a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b8">NIST SI conversion factors</a></li>
+</ul>
+{{end}}
