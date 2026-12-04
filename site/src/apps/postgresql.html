@@ -1,0 +1,69 @@
+---
+updated: "2026-12-04"
+template: profile.html
+title: PostgreSQL
+description: "PostgreSQL is a free and open-source object-relational database system that grew out of the POSTGRES project begun at the University of California, Berkeley in 1986."
+subtitle: Open-source relational database system
+category: apps
+category_label: Apps
+type: Open-Source Software
+industry: Databases
+founded: "1986"
+founders: Michael Stonebraker
+website: "https://www.postgresql.org"
+og_type: article
+---
+{{define "content"}}
+<h2>Overview</h2>
+<p>
+    PostgreSQL, often called simply <strong>Postgres</strong>, is a free and open-source object-relational database
+    management system. It stores data in tables and is queried with SQL, and it is known for its emphasis on
+    extensibility and on conforming to the SQL standard. It is written in C and runs on all major operating systems.
+</p>
+<p>
+    PostgreSQL is released under the PostgreSQL License, a permissive open-source license similar in spirit to the BSD
+    and MIT licenses. It is used as the data store for web applications, analytics and geospatial systems, among many
+    other roles.
+</p>
+
+<h2>History</h2>
+<p>
+    PostgreSQL descends from the <strong>POSTGRES</strong> project, which began in 1986 at the University of
+    California, Berkeley, under Professor <strong>Michael Stonebraker</strong>. POSTGRES was conceived as a successor to
+    the earlier Ingres database system, also developed at Berkeley, and it explored ideas such as user-defined types
+    and extensible data models.
+</p>
+<p>
+    In 1995 the Berkeley code was taken up as <strong>Postgres95</strong>, which replaced the original POSTQUEL query
+    language with SQL. The project was renamed <strong>PostgreSQL</strong> in 1996 to reflect its SQL support, and it
+    has been developed since then by an open community rather than by a university group.
+</p>
+
+<h2>Features</h2>
+<ul>
+    <li><strong>Transactions</strong> &mdash; PostgreSQL provides ACID-compliant transactions and uses multiversion
+        concurrency control (MVCC), so that readers and writers generally do not block one another.</li>
+    <li><strong>Data types</strong> &mdash; Beyond the standard SQL types it supports arrays, JSON and the binary
+        <code>jsonb</code> type, and user-defined types.</li>
+    <li><strong>Indexing</strong> &mdash; Several index types are available, including B-tree, hash, GiST and GIN
+        indexes.</li>
+    <li><strong>Programmability</strong> &mdash; Functions and stored procedures can be written in its built-in
+        procedural language, PL/pgSQL, and in other languages through pluggable procedural-language support.</li>
+    <li><strong>Extensions</strong> &mdash; Functionality can be added without changing the core server. The best-known
+        example is PostGIS, which adds geospatial data types and functions.</li>
+</ul>
+
+<h2>Development and governance</h2>
+<p>
+    PostgreSQL is developed by the <strong>PostgreSQL Global Development Group</strong>, a community of volunteers and
+    of developers employed by a number of different companies. No single company owns the project. A new major version
+    is released roughly once a year, and each major version is supported with bug and security fixes for five years.
+</p>
+
+<h2>Tools</h2>
+<p>
+    The server ships with <code>psql</code>, an interactive command-line client. Many graphical administration tools
+    and drivers for common programming languages are maintained separately, and a wide range of hosting providers
+    offer managed PostgreSQL services.
+</p>
+{{end}}
