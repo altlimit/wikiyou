@@ -1,0 +1,151 @@
+---
+updated: "2026-12-10"
+template: tool.html
+title: Length Converter
+description: "Convert lengths between millimeters, centimeters, meters, kilometers, inches, feet, yards, miles and nautical miles. Results update as you type."
+category: tools
+category_label: Tools
+og_type: article
+---
+{{define "addHead"}}
+<script>
+    function lengthConverter() {
+        const form = document.getElementById("length-form");
+        const amount = document.getElementById("length-amount");
+        const from = document.getElementById("length-from");
+        const to = document.getElementById("length-to");
+        const result = document.getElementById("length-result");
+        const status = document.getElementById("length-status");
+        // Each factor is the exact length in micrometers.
+        const factors = {
+            "mm": 1000n, "cm": 10000n, "m": 1000000n, "km": 1000000000n, "in": 25400n, "ft": 304800n, "yd": 914400n, "mi": 1609344000n, "nmi": 1852000000n
+        };
+        const resultScale = 100000000n;
+
+        function update() {
+            const raw = amount.value.trim();
+            amount.removeAttribute("aria-invalid");
+            result.textContent = "—";
+            status.textContent = "";
+            if (raw === "") {
+                status.textContent = "Enter a length to convert.";
+                return;
+            }
+            if (!/^(?:\d{1,12}(?:\.\d{0,6})?|\.\d{1,6})$/.test(raw)) {
+                amount.setAttribute("aria-invalid", "true");
+                status.textContent = "Enter a nonnegative decimal with up to 12 whole digits and 6 decimal places.";
+                return;
+            }
+
+            const [whole, fraction = ""] = raw.split(".");
+            const numerator = BigInt(whole + fraction) * factors[from.value] * resultScale;
+            const denominator = 10n ** BigInt(fraction.length) * factors[to.value];
+            const remainder = numerator % denominator;
+            const rounded = (numerator + denominator / 2n) / denominator;
+            const wholeResult = (rounded / resultScale).toString();
+            const decimals = (rounded % resultScale).toString().padStart(8, "0").replace(/0+$/, "");
+            const value = decimals ? wholeResult + "." + decimals : wholeResult;
+            result.textContent = (remainder === 0n ? "" : "≈ ") + value + " " + to.value;
+        }
+
+        // The minifier removes the default type attribute used by existing input styles.
+        amount.setAttribute("type", "text");
+        form.addEventListener("submit", function (event) { event.preventDefault(); });
+        amount.addEventListener("input", update);
+        from.addEventListener("change", update);
+        to.addEventListener("change", update);
+        update();
+    }
+    document.addEventListener("DOMContentLoaded", lengthConverter);
+</script>
+{{end}}
+
+{{define "content"}}
+<form id="length-form" class="grid-2" style="margin:0">
+    <div>
+        <h2>Length</h2>
+        <div class="form-group">
+            <label for="length-amount">Amount</label>
+            <input id="length-amount" type="text" inputmode="decimal" value="1" autocomplete="off"
+                aria-describedby="length-help length-status">
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="length-from">From unit</label>
+                <select id="length-from">
+                    <option value="mm">Millimeters (mm)</option>
+                    <option value="cm">Centimeters (cm)</option>
+                    <option value="m">Meters (m)</option>
+                    <option value="km">Kilometers (km)</option>
+                    <option value="in">Inches (in)</option>
+                    <option value="ft">Feet (ft)</option>
+                    <option value="yd">Yards (yd)</option>
+                    <option value="mi" selected>Miles (mi)</option>
+                    <option value="nmi">Nautical miles (nmi)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="length-to">To unit</label>
+                <select id="length-to">
+                    <option value="mm">Millimeters (mm)</option>
+                    <option value="cm">Centimeters (cm)</option>
+                    <option value="m">Meters (m)</option>
+                    <option value="km" selected>Kilometers (km)</option>
+                    <option value="in">Inches (in)</option>
+                    <option value="ft">Feet (ft)</option>
+                    <option value="yd">Yards (yd)</option>
+                    <option value="mi">Miles (mi)</option>
+                    <option value="nmi">Nautical miles (nmi)</option>
+                </select>
+            </div>
+        </div>
+        <p id="length-help" class="text-sm text-muted">Use a decimal point and omit thousands separators.</p>
+        <p class="text-sm text-muted">Everything is calculated in your browser — nothing you type is uploaded anywhere.</p>
+    </div>
+    <div class="form-result" style="min-width:0;overflow-wrap:anywhere" aria-live="polite" aria-atomic="true">
+        <h2>Result</h2>
+        <p id="length-result" class="text-xl font-bold">—</p>
+        <p id="length-status"></p>
+    </div>
+</form>
+<noscript><p class="alert alert-info">Enable JavaScript to convert lengths in this browser.</p></noscript>
+{{end}}
+
+{{define "tool-info"}}
+<h2>What is a length converter?</h2>
+<p>
+    A length converter expresses the same distance in different units. Metric units (millimeters, centimeters,
+    meters, kilometers) are based on the meter. Imperial and US customary units (inches, feet, yards, miles) have
+    been defined exactly in meters since the 1959 international yard and pound agreement. The nautical mile is
+    defined as exactly 1,852 meters.
+</p>
+
+<h2>How to use this converter</h2>
+<p>
+    Enter a length, select its current unit, and select the destination unit. The result updates immediately.
+    The ≈ symbol marks results rounded to eight decimal places.
+</p>
+
+<h2>The formula</h2>
+<p>
+    Convert the input to a common base unit (here micrometers) using the source unit's exact factor, then divide
+    by the destination unit's factor. One inch is exactly 25.4 millimeters, one foot is 12 inches, one yard is
+    3 feet, and one mile is 1,760 yards, or exactly 1,609.344 meters.
+</p>
+
+<h2>Worked example</h2>
+<p>
+    To convert 1 mile to kilometers, multiply 1 by 1.609344. The result is 1.609344 km.
+</p>
+
+<h3>Input limits</h3>
+<p>
+    Length is treated as a nonnegative quantity, and zero converts to zero in every unit. The converter accepts
+    up to 12 digits before the decimal point and 6 after it. Use ordinary decimal notation.
+</p>
+
+<h3>References</h3>
+<ul>
+    <li><a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b8">NIST SI conversion factors</a></li>
+</ul>
+{{end}}
