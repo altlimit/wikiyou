@@ -1,0 +1,58 @@
+---
+updated: "2026-12-11"
+template: profile.html
+title: Node.js
+description: "Node.js is a free and open-source, cross-platform JavaScript runtime built on Google's V8 engine, first released in 2009 and created by Ryan Dahl."
+subtitle: Open-source JavaScript runtime
+category: apps
+category_label: Apps
+type: Open-Source Software
+industry: Software development
+founded: "2009"
+founders: Ryan Dahl
+website: "https://nodejs.org"
+og_type: article
+---
+{{define "content"}}
+<h2>Overview</h2>
+<p>
+    <strong>Node.js</strong> is a free and open-source, cross-platform runtime environment that executes JavaScript
+    outside a web browser. It is built on V8, the JavaScript engine developed for Google Chrome, and is used mainly to
+    write server-side software such as web servers, command-line tools and build tooling.
+</p>
+<p>
+    Node.js is released under the MIT License. Its core is written largely in C++ and JavaScript.
+</p>
+
+<h2>History</h2>
+<p>
+    Node.js was created by <strong>Ryan Dahl</strong> and first released in 2009. Its aim was to make it practical to
+    build network servers in JavaScript by handling many connections without dedicating a thread to each one.
+</p>
+<p>
+    Development was later placed under an open governance model, and the project is hosted by the OpenJS Foundation,
+    which was formed through the merger of the Node.js Foundation and the JS Foundation.
+</p>
+
+<h2>Design</h2>
+<ul>
+    <li><strong>Event loop</strong> &mdash; Node.js uses a single-threaded event loop with non-blocking I/O, so a
+        program can wait on many network or file operations at once.</li>
+    <li><strong>Asynchronous APIs</strong> &mdash; Its standard library exposes I/O through callbacks, promises and
+        streams.</li>
+    <li><strong>Modules</strong> &mdash; Code is organised into modules, using both the CommonJS and the ECMAScript
+        module formats.</li>
+</ul>
+
+<h2>Package management</h2>
+<p>
+    Node.js is distributed together with <strong>npm</strong>, its default package manager, which installs libraries
+    from a public registry of JavaScript packages. Other package managers for the same ecosystem also exist.
+</p>
+
+<h2>Releases</h2>
+<p>
+    Node.js publishes numbered major versions. Even-numbered releases are designated Long Term Support (LTS) and
+    receive maintenance for an extended period, while odd-numbered releases are short-lived.
+</p>
+{{end}}
