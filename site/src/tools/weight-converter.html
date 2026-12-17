@@ -1,0 +1,150 @@
+---
+updated: "2026-12-17"
+template: tool.html
+title: Weight Converter
+description: "Convert weight and mass between milligrams, grams, kilograms, metric tonnes, ounces, pounds, stones and US tons. Results update as you type."
+category: tools
+category_label: Tools
+og_type: article
+---
+{{define "addHead"}}
+<script>
+    function weightConverter() {
+        const form = document.getElementById("weight-form");
+        const amount = document.getElementById("weight-amount");
+        const from = document.getElementById("weight-from");
+        const to = document.getElementById("weight-to");
+        const result = document.getElementById("weight-result");
+        const status = document.getElementById("weight-status");
+        // Each factor is the exact mass in nanograms.
+        const factors = {
+            "mg": 1000000n, "g": 1000000000n, "kg": 1000000000000n, "t": 1000000000000000n, "oz": 28349523125n, "lb": 453592370000n, "st": 6350293180000n, "ton": 907184740000000n
+        };
+        const resultScale = 100000000n;
+
+        function update() {
+            const raw = amount.value.trim();
+            amount.removeAttribute("aria-invalid");
+            result.textContent = "—";
+            status.textContent = "";
+            if (raw === "") {
+                status.textContent = "Enter a weight to convert.";
+                return;
+            }
+            if (!/^(?:\d{1,12}(?:\.\d{0,6})?|\.\d{1,6})$/.test(raw)) {
+                amount.setAttribute("aria-invalid", "true");
+                status.textContent = "Enter a nonnegative decimal with up to 12 whole digits and 6 decimal places.";
+                return;
+            }
+
+            const [whole, fraction = ""] = raw.split(".");
+            const numerator = BigInt(whole + fraction) * factors[from.value] * resultScale;
+            const denominator = 10n ** BigInt(fraction.length) * factors[to.value];
+            const remainder = numerator % denominator;
+            const rounded = (numerator + denominator / 2n) / denominator;
+            const wholeResult = (rounded / resultScale).toString();
+            const decimals = (rounded % resultScale).toString().padStart(8, "0").replace(/0+$/, "");
+            const value = decimals ? wholeResult + "." + decimals : wholeResult;
+            result.textContent = (remainder === 0n ? "" : "≈ ") + value + " " + to.value;
+        }
+
+        // The minifier removes the default type attribute used by existing input styles.
+        amount.setAttribute("type", "text");
+        form.addEventListener("submit", function (event) { event.preventDefault(); });
+        amount.addEventListener("input", update);
+        from.addEventListener("change", update);
+        to.addEventListener("change", update);
+        update();
+    }
+    document.addEventListener("DOMContentLoaded", weightConverter);
+</script>
+{{end}}
+
+{{define "content"}}
+<form id="weight-form" class="grid-2" style="margin:0">
+    <div>
+        <h2>Weight</h2>
+        <div class="form-group">
+            <label for="weight-amount">Amount</label>
+            <input id="weight-amount" type="text" inputmode="decimal" value="1" autocomplete="off"
+                aria-describedby="weight-help weight-status">
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="weight-from">From unit</label>
+                <select id="weight-from">
+                    <option value="mg">Milligrams (mg)</option>
+                    <option value="g">Grams (g)</option>
+                    <option value="kg">Kilograms (kg)</option>
+                    <option value="t">Metric tonnes (t)</option>
+                    <option value="oz">Ounces (oz)</option>
+                    <option value="lb" selected>Pounds (lb)</option>
+                    <option value="st">Stones (st)</option>
+                    <option value="ton">US short tons (ton)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="weight-to">To unit</label>
+                <select id="weight-to">
+                    <option value="mg">Milligrams (mg)</option>
+                    <option value="g">Grams (g)</option>
+                    <option value="kg" selected>Kilograms (kg)</option>
+                    <option value="t">Metric tonnes (t)</option>
+                    <option value="oz">Ounces (oz)</option>
+                    <option value="lb">Pounds (lb)</option>
+                    <option value="st">Stones (st)</option>
+                    <option value="ton">US short tons (ton)</option>
+                </select>
+            </div>
+        </div>
+        <p id="weight-help" class="text-sm text-muted">Use a decimal point and omit thousands separators.</p>
+        <p class="text-sm text-muted">Everything is calculated in your browser — nothing you type is uploaded anywhere.</p>
+    </div>
+    <div class="form-result" style="min-width:0;overflow-wrap:anywhere" aria-live="polite" aria-atomic="true">
+        <h2>Result</h2>
+        <p id="weight-result" class="text-xl font-bold">—</p>
+        <p id="weight-status"></p>
+    </div>
+</form>
+<noscript><p class="alert alert-info">Enable JavaScript to convert weights in this browser.</p></noscript>
+{{end}}
+
+{{define "tool-info"}}
+<h2>What is a weight converter?</h2>
+<p>
+    A weight converter expresses the same mass in different units. Metric units (milligrams, grams, kilograms,
+    tonnes) are based on the kilogram. Avoirdupois units (ounces, pounds, stones, US short tons) have been defined
+    exactly in kilograms since the 1959 international yard and pound agreement: one pound is exactly 0.45359237 kg.
+    In everyday use "weight" usually means mass, which is how this tool treats it.
+</p>
+
+<h2>How to use this converter</h2>
+<p>
+    Enter an amount, select its current unit, and select the destination unit. The result updates immediately.
+    The ≈ symbol marks results rounded to eight decimal places.
+</p>
+
+<h2>The formula</h2>
+<p>
+    Convert the input to a common base unit (here nanograms) using the source unit's exact factor, then divide
+    by the destination unit's factor. One pound is 16 ounces, one stone is 14 pounds, one US short ton is 2,000
+    pounds, and one metric tonne is 1,000 kilograms.
+</p>
+
+<h2>Worked example</h2>
+<p>
+    To convert 1 pound to kilograms, multiply 1 by 0.45359237. The result is 0.45359237 kg.
+</p>
+
+<h3>Input limits</h3>
+<p>
+    Weight is treated as a nonnegative quantity, and zero converts to zero in every unit. The converter accepts
+    up to 12 digits before the decimal point and 6 after it. Use ordinary decimal notation. The long ton and
+    troy units are not included.
+</p>
+
+<h3>References</h3>
+<ul>
+    <li><a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b8">NIST SI conversion factors</a></li>
+</ul>
+{{end}}
