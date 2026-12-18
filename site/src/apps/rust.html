@@ -1,0 +1,56 @@
+---
+updated: "2026-12-18"
+template: profile.html
+title: Rust
+description: "Rust is a free and open-source systems programming language focused on memory safety and performance, first released in a stable 1.0 version in 2015."
+subtitle: Systems programming language
+category: apps
+category_label: Apps
+type: Open-Source Software
+industry: Software development
+founded: "2015"
+website: "https://www.rust-lang.org"
+github: "https://github.com/rust-lang/rust"
+og_type: article
+---
+{{define "content"}}
+<h2>Overview</h2>
+<p>
+    <strong>Rust</strong> is a free and open-source, general-purpose programming language designed for systems
+    programming. It aims to provide memory safety and high performance without a garbage collector, and it compiles
+    ahead of time to native machine code.
+</p>
+<p>
+    The reference compiler, <code>rustc</code>, is itself written in Rust. The language and its tooling are
+    dual-licensed under the MIT License and the Apache License 2.0.
+</p>
+
+<h2>History</h2>
+<p>
+    Rust began as a personal project of <strong>Graydon Hoare</strong> and was later sponsored by Mozilla. The first
+    stable release, Rust 1.0, was published in May 2015.
+</p>
+<p>
+    In 2021 the Rust Foundation was established as an independent non-profit to support the language and its
+    ecosystem. Language development itself is carried out in the open through an RFC process and a set of teams.
+</p>
+
+<h2>Design</h2>
+<ul>
+    <li><strong>Ownership and borrowing</strong> &mdash; Each value has a single owner, and references to it are
+        checked at compile time, which prevents classes of errors such as use-after-free and data races in safe
+        code.</li>
+    <li><strong>No garbage collector</strong> &mdash; Memory is released deterministically when its owner goes out of
+        scope.</li>
+    <li><strong>Type system</strong> &mdash; Rust is statically typed, with type inference, traits and generics.</li>
+    <li><strong>Unsafe code</strong> &mdash; An explicit <code>unsafe</code> keyword marks code where the programmer,
+        rather than the compiler, upholds safety guarantees.</li>
+</ul>
+
+<h2>Tooling</h2>
+<p>
+    Rust ships with <strong>Cargo</strong>, its build system and package manager, which fetches libraries (called
+    crates) from the public crates.io registry. Other standard tools include <code>rustup</code> for installing
+    toolchains and <code>rustfmt</code> for code formatting.
+</p>
+{{end}}
