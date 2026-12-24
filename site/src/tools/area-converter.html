@@ -1,0 +1,166 @@
+---
+updated: "2026-12-24"
+template: tool.html
+title: Area Converter
+description: "Convert area between square millimeters, square centimeters, square meters, hectares, square kilometers, square inches, square feet, square yards, acres and square miles."
+category: tools
+category_label: Tools
+og_type: article
+---
+{{define "addHead"}}
+<script>
+    function areaConverter() {
+        const form = document.getElementById("area-form");
+        const amount = document.getElementById("area-amount");
+        const from = document.getElementById("area-from");
+        const to = document.getElementById("area-to");
+        const result = document.getElementById("area-result");
+        const status = document.getElementById("area-status");
+        // Each factor is the exact area in units of 10^-8 square meters (100 square micrometers).
+        const factors = {
+            "mm²": 100n,
+            "cm²": 10000n,
+            "m²": 100000000n,
+            "ha": 1000000000000n,
+            "km²": 100000000000000n,
+            "in²": 64516n,
+            "ft²": 9290304n,
+            "yd²": 83612736n,
+            "ac": 404685642240n,
+            "mi²": 258998811033600n
+        };
+        const resultScale = 100000000n;
+
+        function update() {
+            const raw = amount.value.trim();
+            amount.removeAttribute("aria-invalid");
+            result.textContent = "—";
+            status.textContent = "";
+            if (raw === "") {
+                status.textContent = "Enter an area to convert.";
+                return;
+            }
+            if (!/^(?:\d{1,12}(?:\.\d{0,6})?|\.\d{1,6})$/.test(raw)) {
+                amount.setAttribute("aria-invalid", "true");
+                status.textContent = "Enter a nonnegative decimal with up to 12 whole digits and 6 decimal places.";
+                return;
+            }
+
+            const [whole, fraction = ""] = raw.split(".");
+            const numerator = BigInt(whole + fraction) * factors[from.value] * resultScale;
+            const denominator = 10n ** BigInt(fraction.length) * factors[to.value];
+            const remainder = numerator % denominator;
+            const rounded = (numerator + denominator / 2n) / denominator;
+            const wholeResult = (rounded / resultScale).toString();
+            const decimals = (rounded % resultScale).toString().padStart(8, "0").replace(/0+$/, "");
+            const value = decimals ? wholeResult + "." + decimals : wholeResult;
+            result.textContent = (remainder === 0n ? "" : "≈ ") + value + " " + to.value;
+        }
+
+        // The minifier removes the default type attribute used by existing input styles.
+        amount.setAttribute("type", "text");
+        form.addEventListener("submit", function (event) { event.preventDefault(); });
+        amount.addEventListener("input", update);
+        from.addEventListener("change", update);
+        to.addEventListener("change", update);
+        update();
+    }
+    document.addEventListener("DOMContentLoaded", areaConverter);
+</script>
+{{end}}
+
+{{define "content"}}
+<form id="area-form" class="grid-2" style="margin:0">
+    <div>
+        <h2>Area</h2>
+        <div class="form-group">
+            <label for="area-amount">Amount</label>
+            <input id="area-amount" type="text" inputmode="decimal" value="1" autocomplete="off"
+                aria-describedby="area-help area-status">
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="area-from">From unit</label>
+                <select id="area-from">
+                    <option value="mm²">Square millimeters (mm²)</option>
+                    <option value="cm²">Square centimeters (cm²)</option>
+                    <option value="m²">Square meters (m²)</option>
+                    <option value="ha">Hectares (ha)</option>
+                    <option value="km²">Square kilometers (km²)</option>
+                    <option value="in²">Square inches (in²)</option>
+                    <option value="ft²" selected>Square feet (ft²)</option>
+                    <option value="yd²">Square yards (yd²)</option>
+                    <option value="ac">Acres (ac)</option>
+                    <option value="mi²">Square miles (mi²)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="area-to">To unit</label>
+                <select id="area-to">
+                    <option value="mm²">Square millimeters (mm²)</option>
+                    <option value="cm²">Square centimeters (cm²)</option>
+                    <option value="m²" selected>Square meters (m²)</option>
+                    <option value="ha">Hectares (ha)</option>
+                    <option value="km²">Square kilometers (km²)</option>
+                    <option value="in²">Square inches (in²)</option>
+                    <option value="ft²">Square feet (ft²)</option>
+                    <option value="yd²">Square yards (yd²)</option>
+                    <option value="ac">Acres (ac)</option>
+                    <option value="mi²">Square miles (mi²)</option>
+                </select>
+            </div>
+        </div>
+        <p id="area-help" class="text-sm text-muted">Use a decimal point and omit thousands separators.</p>
+        <p class="text-sm text-muted">Everything is calculated in your browser — nothing you type is uploaded anywhere.</p>
+    </div>
+    <div class="form-result" style="min-width:0;overflow-wrap:anywhere" aria-live="polite" aria-atomic="true">
+        <h2>Result</h2>
+        <p id="area-result" class="text-xl font-bold">—</p>
+        <p id="area-status"></p>
+    </div>
+</form>
+<noscript><p class="alert alert-info">Enable JavaScript to convert areas in this browser.</p></noscript>
+{{end}}
+
+{{define "tool-info"}}
+<h2>What is an area converter?</h2>
+<p>
+    An area converter expresses the same two-dimensional surface measurement in different units. Metric area
+    units (square millimeters, square centimeters, square meters, square kilometers) and hectares are based on
+    the meter, with one hectare equal to 10,000 square meters. Imperial and US customary area units (square
+    inches, square feet, square yards, international acres, square miles) follow the 1959 international yard
+    and pound agreement, in which one yard is exactly 0.9144 meters and one foot is exactly 0.3048 meters.
+</p>
+
+<h2>How to use this converter</h2>
+<p>
+    Enter an amount, select its current unit, and select the destination unit. The result updates immediately.
+    The ≈ symbol marks results rounded to eight decimal places.
+</p>
+
+<h2>The formula</h2>
+<p>
+    Convert the input to a common base unit (here 10⁻⁸ m²) using the source unit's exact factor, then divide
+    by the destination unit's factor. One square inch is exactly 6.4516 cm², one square foot is 144 square
+    inches (0.09290304 m²), one square yard is 9 square feet (0.83612736 m²), one international acre is
+    4,840 square yards or 43,560 square feet (4,046.8564224 m²), and one square mile is 640 acres.
+</p>
+
+<h2>Worked example</h2>
+<p>
+    To convert 1 square foot to square meters, multiply 1 by 0.3048² = 0.09290304. The result is
+    0.09290304 m².
+</p>
+
+<h3>Input limits</h3>
+<p>
+    Area is treated as a nonnegative quantity, and zero converts to zero in every unit. The converter accepts
+    up to 12 digits before the decimal point and 6 after it. Use ordinary decimal notation. Legacy US survey
+    units are not included.
+</p>
+
+<h3>References</h3>
+<ul>
+    <li><a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b8">NIST SI conversion factors</a></li>
+</ul>
+{{end}}
