@@ -1,0 +1,71 @@
+---
+updated: "2026-12-25"
+template: profile.html
+title: Go
+description: "Go is a free and open-source, statically typed, compiled programming language designed at Google by Robert Griesemer, Rob Pike, and Ken Thompson."
+subtitle: Statically typed, compiled programming language
+category: apps
+category_label: Apps
+type: Open-Source Software
+industry: Programming Languages
+founded: "2009"
+founders: Robert Griesemer, Rob Pike, Ken Thompson
+website: "https://go.dev"
+github: golang/go
+og_type: article
+---
+{{define "content"}}
+<h2>Overview</h2>
+<p>
+    <strong>Go</strong> (often called <strong>Golang</strong>, after its former domain name <code>golang.org</code>)
+    is a free and open-source, statically typed, compiled programming language. It was designed at Google to combine
+    the runtime efficiency and type safety of compiled languages with fast compilation, concise syntax, built-in
+    concurrency primitives, and automatic garbage collection.
+</p>
+<p>
+    Go is distributed under a 3-clause BSD license and compiles directly to native machine code without requiring a
+    separate virtual machine. It is widely used for network servers, command-line utilities, cloud infrastructure,
+    and distributed systems.
+</p>
+
+<h2>History</h2>
+<p>
+    Design work on Go began at Google in 2007 by <strong>Robert Griesemer</strong>, <strong>Rob Pike</strong>, and
+    <strong>Ken Thompson</strong>, motivated in part by slow build times and complexity in large server codebases. The
+    language was publicly announced as an open-source project in November 2009.
+</p>
+<p>
+    Go 1.0 was released in March 2012, introducing the Go 1 compatibility guarantee so that programs written for Go 1
+    continue to compile and run across subsequent Go 1.x releases. Development takes place in the open, with
+    language and library changes discussed through a public proposal process.
+</p>
+
+<h2>Language design</h2>
+<ul>
+    <li><strong>Static typing and compilation</strong> &mdash; Variables are statically typed, with type inference
+        available via short variable declarations (<code>:=</code>), and the standard compiler produces standalone
+        native executables.</li>
+    <li><strong>Garbage collection</strong> &mdash; Memory allocation and reclamation are handled automatically at
+        runtime by a garbage collector.</li>
+    <li><strong>Concurrency</strong> &mdash; Built-in <strong>goroutines</strong> provide lightweight concurrent
+        execution multiplexed onto operating-system threads, while <strong>channels</strong> pass typed values between
+        them in a model influenced by Communicating Sequential Processes (CSP).</li>
+    <li><strong>Implicit interfaces</strong> &mdash; A type satisfies an interface automatically by implementing its
+        methods, without an explicit declaration.</li>
+    <li><strong>Explicit error values</strong> &mdash; Functions commonly return errors as explicit values rather than
+        relying on exceptions.</li>
+</ul>
+
+<h2>Tooling and ecosystem</h2>
+<p>
+    Go ships with the <code>go</code> command-line tool, which unifies building (<code>go build</code>), running
+    (<code>go run</code>), testing (<code>go test</code>), formatting (<code>gofmt</code> and <code>go fmt</code>),
+    and dependency management through Go modules (<code>go.mod</code>). Cross-compilation for other operating systems
+    and architectures is controlled with the <code>GOOS</code> and <code>GOARCH</code> environment variables.
+</p>
+<p>
+    The standard library includes packages for HTTP servers and clients (<code>net/http</code>), JSON encoding
+    (<code>encoding/json</code>), cryptography, and unit testing (<code>testing</code>). Projects written in Go
+    include <a href="/apps/sitegen/">SiteGen</a> as well as widely used container and infrastructure software.
+</p>
+{{end}}
