@@ -1,0 +1,175 @@
+---
+updated: "2026-12-31"
+template: tool.html
+title: Volume Converter
+description: "Convert volume between milliliters, liters, cubic meters, US teaspoons, tablespoons, fluid ounces, cups, pints, quarts, gallons, cubic inches and cubic feet."
+category: tools
+category_label: Tools
+og_type: article
+---
+{{define "addHead"}}
+<script>
+    function volumeConverter() {
+        const form = document.getElementById("volume-form");
+        const amount = document.getElementById("volume-amount");
+        const from = document.getElementById("volume-from");
+        const to = document.getElementById("volume-to");
+        const result = document.getElementById("volume-result");
+        const status = document.getElementById("volume-status");
+        // Each factor is the exact volume in units of 10^-14 liters (10 femtoliters).
+        const factors = {
+            "mL": 100000000000n,
+            "cL": 1000000000000n,
+            "L": 100000000000000n,
+            "m³": 100000000000000000n,
+            "tsp": 492892159375n,
+            "tbsp": 1478676478125n,
+            "fl oz": 2957352956250n,
+            "cup": 23658823650000n,
+            "pt": 47317647300000n,
+            "qt": 94635294600000n,
+            "gal": 378541178400000n,
+            "in³": 1638706400000n,
+            "ft³": 2831684659200000n
+        };
+        const resultScale = 100000000n;
+
+        function update() {
+            const raw = amount.value.trim();
+            amount.removeAttribute("aria-invalid");
+            result.textContent = "—";
+            status.textContent = "";
+            if (raw === "") {
+                status.textContent = "Enter a volume to convert.";
+                return;
+            }
+            if (!/^(?:\d{1,12}(?:\.\d{0,6})?|\.\d{1,6})$/.test(raw)) {
+                amount.setAttribute("aria-invalid", "true");
+                status.textContent = "Enter a nonnegative decimal with up to 12 whole digits and 6 decimal places.";
+                return;
+            }
+
+            const [whole, fraction = ""] = raw.split(".");
+            const numerator = BigInt(whole + fraction) * factors[from.value] * resultScale;
+            const denominator = 10n ** BigInt(fraction.length) * factors[to.value];
+            const remainder = numerator % denominator;
+            const rounded = (numerator + denominator / 2n) / denominator;
+            const wholeResult = (rounded / resultScale).toString();
+            const decimals = (rounded % resultScale).toString().padStart(8, "0").replace(/0+$/, "");
+            const value = decimals ? wholeResult + "." + decimals : wholeResult;
+            result.textContent = (remainder === 0n ? "" : "≈ ") + value + " " + to.value;
+        }
+
+        // The minifier removes the default type attribute used by existing input styles.
+        amount.setAttribute("type", "text");
+        form.addEventListener("submit", function (event) { event.preventDefault(); });
+        amount.addEventListener("input", update);
+        from.addEventListener("change", update);
+        to.addEventListener("change", update);
+        update();
+    }
+    document.addEventListener("DOMContentLoaded", volumeConverter);
+</script>
+{{end}}
+
+{{define "content"}}
+<form id="volume-form" class="grid-2" style="margin:0">
+    <div>
+        <h2>Volume</h2>
+        <div class="form-group">
+            <label for="volume-amount">Amount</label>
+            <input id="volume-amount" type="text" inputmode="decimal" value="1" autocomplete="off"
+                aria-describedby="volume-help volume-status">
+        </div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label for="volume-from">From unit</label>
+                <select id="volume-from">
+                    <option value="mL">Milliliters (mL)</option>
+                    <option value="cL">Centiliters (cL)</option>
+                    <option value="L">Liters (L)</option>
+                    <option value="m³">Cubic meters (m³)</option>
+                    <option value="tsp">US teaspoons (tsp)</option>
+                    <option value="tbsp">US tablespoons (tbsp)</option>
+                    <option value="fl oz">US fluid ounces (fl oz)</option>
+                    <option value="cup">US cups (cup)</option>
+                    <option value="pt">US pints (pt)</option>
+                    <option value="qt">US quarts (qt)</option>
+                    <option value="gal" selected>US gallons (gal)</option>
+                    <option value="in³">Cubic inches (in³)</option>
+                    <option value="ft³">Cubic feet (ft³)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="volume-to">To unit</label>
+                <select id="volume-to">
+                    <option value="mL">Milliliters (mL)</option>
+                    <option value="cL">Centiliters (cL)</option>
+                    <option value="L" selected>Liters (L)</option>
+                    <option value="m³">Cubic meters (m³)</option>
+                    <option value="tsp">US teaspoons (tsp)</option>
+                    <option value="tbsp">US tablespoons (tbsp)</option>
+                    <option value="fl oz">US fluid ounces (fl oz)</option>
+                    <option value="cup">US cups (cup)</option>
+                    <option value="pt">US pints (pt)</option>
+                    <option value="qt">US quarts (qt)</option>
+                    <option value="gal">US gallons (gal)</option>
+                    <option value="in³">Cubic inches (in³)</option>
+                    <option value="ft³">Cubic feet (ft³)</option>
+                </select>
+            </div>
+        </div>
+        <p id="volume-help" class="text-sm text-muted">Use a decimal point and omit thousands separators.</p>
+        <p class="text-sm text-muted">Everything is calculated in your browser — nothing you type is uploaded anywhere.</p>
+    </div>
+    <div class="form-result" style="min-width:0;overflow-wrap:anywhere" aria-live="polite" aria-atomic="true">
+        <h2>Result</h2>
+        <p id="volume-result" class="text-xl font-bold">—</p>
+        <p id="volume-status"></p>
+    </div>
+</form>
+<noscript><p class="alert alert-info">Enable JavaScript to convert volumes in this browser.</p></noscript>
+{{end}}
+
+{{define "tool-info"}}
+<h2>What is a volume converter?</h2>
+<p>
+    A volume converter expresses the same three-dimensional capacity or space in different units. Metric volume
+    units are anchored to the cubic meter and the liter, where 1 liter equals 1,000 milliliters or 0.001 cubic
+    meters. Cubic inches and cubic feet follow the international inch of exactly 2.54 centimeters, and US
+    customary liquid units are defined from the US gallon of exactly 231 cubic inches.
+</p>
+
+<h2>How to use this converter</h2>
+<p>
+    Enter a volume, select its current unit, and select the destination unit. The result updates immediately.
+    The ≈ symbol marks results rounded to eight decimal places.
+</p>
+
+<h2>The formula</h2>
+<p>
+    Convert the input to a common base unit (here 10⁻¹⁴ liters) using the source unit's exact factor, then
+    divide by the destination unit's factor. One cubic inch is exactly 16.387064 milliliters, one cubic foot
+    is 1,728 cubic inches (28.316846592 liters), and one US gallon is 231 cubic inches (3.785411784 liters).
+    Within the US customary liquid system, 1 gallon equals 4 quarts, 8 pints, 16 cups, 128 fluid ounces,
+    256 tablespoons, or 768 teaspoons.
+</p>
+
+<h2>Worked example</h2>
+<p>
+    To convert 1 US gallon to milliliters, multiply 231 cubic inches by 16.387064 mL/in³ to get
+    3,785.411784 mL exactly. In liters, 3.785411784 L rounds to ≈ 3.78541178 L at eight decimal places.
+</p>
+
+<h3>Input limits</h3>
+<p>
+    Volume is treated as a nonnegative quantity, and zero converts to zero in every unit. The converter accepts
+    up to 12 digits before the decimal point and 6 after it. Use ordinary decimal notation. UK imperial liquid
+    units (where 1 imperial gallon is 4.54609 liters) and US dry measures are not included.
+</p>
+
+<h3>References</h3>
+<ul>
+    <li><a href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b8">NIST SI conversion factors</a></li>
+</ul>
+{{end}}
