@@ -1,0 +1,67 @@
+---
+updated: "2027-01-01"
+template: profile.html
+title: TypeScript
+description: "TypeScript is a free and open-source programming language developed by Microsoft that adds static typing to JavaScript and compiles to plain JavaScript."
+subtitle: Statically typed superset of JavaScript
+category: apps
+category_label: Apps
+type: Open-Source Software
+industry: Programming Languages
+founded: "2012"
+website: "https://www.typescriptlang.org"
+github: microsoft/TypeScript
+og_type: article
+---
+{{define "content"}}
+<h2>Overview</h2>
+<p>
+    <strong>TypeScript</strong> is a free and open-source programming language developed and maintained by Microsoft.
+    It is a syntactic superset of JavaScript that adds optional static type annotations, allowing type errors to be
+    detected during development and compilation rather than only at runtime.
+</p>
+<p>
+    TypeScript source files compile to plain JavaScript, which runs in standard JavaScript environments such as web
+    browsers and server-side runtimes including <a href="/apps/nodejs/">Node.js</a>. The language and its tooling are
+    distributed under the Apache License 2.0.
+</p>
+
+<h2>History</h2>
+<p>
+    Microsoft began developing TypeScript internally to make large JavaScript codebases easier to structure and maintain,
+    with <strong>Anders Hejlsberg</strong> serving as lead architect. The language was publicly announced and released
+    in October 2012.
+</p>
+<p>
+    Version 1.0 was released in 2014, and Microsoft moved the project's source repository and development workflow to
+    <a href="/companies/github/">GitHub</a>. Subsequent releases have tracked new ECMAScript standards while expanding
+    the language's type system and compiler tooling.
+</p>
+
+<h2>Language design</h2>
+<ul>
+    <li><strong>Superset of JavaScript</strong> &mdash; Valid JavaScript syntax is generally valid TypeScript, allowing
+        existing JavaScript codebases to adopt TypeScript incrementally.</li>
+    <li><strong>Static typing and type inference</strong> &mdash; Developers can annotate variables, function
+        parameters, and return values with types, while the compiler infers types automatically where annotations are
+        omitted.</li>
+    <li><strong>Structural type system</strong> &mdash; Type compatibility is determined by the shape and members of a
+        value rather than explicit nominal inheritance declarations.</li>
+    <li><strong>Type erasure</strong> &mdash; Type annotations, interfaces, and type aliases exist for compile-time
+        checking and are stripped from the emitted JavaScript output.</li>
+    <li><strong>Expressive type constructs</strong> &mdash; The type system supports interfaces, type aliases, generics,
+        union and intersection types, literal types, and enums.</li>
+</ul>
+
+<h2>Tooling and ecosystem</h2>
+<p>
+    TypeScript is distributed through npm and ships with the <code>tsc</code> command-line compiler alongside a
+    language server that powers editor features such as autocompletion, type checking, and refactoring. Compiler options
+    and included source files for a project are configured in a <code>tsconfig.json</code> file.
+</p>
+<p>
+    Type definitions for JavaScript libraries that are not written in TypeScript are supplied through declaration files
+    (<code>.d.ts</code>). Many third-party definitions are maintained by the community in the DefinitelyTyped
+    repository and published under the <code>@types/</code> scope on npm.
+</p>
+{{end}}
